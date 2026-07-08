@@ -6,7 +6,7 @@ import httpx
 import json
 import os
 import signal
-from logger import Logger
+from backend.logger import Logger
 import psutil
 import fcntl
 from datetime import datetime
@@ -17,6 +17,7 @@ DAEMON_JSON = STATE_DIR / "daemon.json"
 DAEMON_LOCK = STATE_DIR / "daemon.lock"
 DAEMON_LOG = STATE_DIR / "daemon.log"
 DEFAULT_PORT = 8756
+DEATH_TIMEOUT = 1
 HEALTH_TIMEOUT = 0.3
 STARTUP_TIMEOUT = 5.0
 
@@ -132,8 +133,25 @@ def stop_daemon(info : DaemonInfo,logger : Logger)->None:
     try:
         if psutil.Process(info.pid).create_time() == info.create_time:
             os.kill(info.pid, signal.SIGTERM)
+            psutil.Process(info.pid).wait(timeout=DEATH_TIMEOUT)
             os.remove(DAEMON_JSON)
             logger.log("INFO", "daemon killed")
-            return
-    except:
-        logger.log("ERROR", "daemon not found, hence not killed")
+        else:
+            logger.log("WARN", "PID belongs to another process (not killed)")
+        return
+    except psutil.TimeoutExpired:
+        os.kill(info.pid,signal.SIGKILL)
+        psutil.Process(info.pid).wait(timeout=DEATH_TIMEOUT)
+        os.remove(DAEMON_JSON)
+        logger.log("INFO", "daemon killed")
+        return
+    
+    except Exception as e:
+        logger.log("ERROR", f"daemon not killed : {str(e)}")
+        return
+
+if __name__ == "__main__":
+    app_logger = Logger()
+    info = read_daemon_info(app_logger)
+    if info:
+        stop_daemon(info, app_logger)

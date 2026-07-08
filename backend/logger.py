@@ -1,4 +1,5 @@
 from enum import Enum
+from datetime import datetime
 
 RED = '\033[31m'
 GREEN = '\033[32m'
@@ -23,11 +24,11 @@ class Logger():
 
     def log(self, level : str | LoggerLevel, message : str):
         if isinstance(level, str):
-            level = LoggerLevel(level)
+            level = LoggerLevel[level.upper()]
         if level.value >= self._loglevel.value:
-            if level.value <= LoggerLevel.WARN.value:
-                print(f"{GREEN}[{level.name}]{RESET}: {message}")
+            if level.value < LoggerLevel.WARN.value:
+                print(f"{GREEN}[{level.name}]{RESET} {datetime.now()}: {message}")
             elif level.value == LoggerLevel.WARN.value:
                 print(f"{YELLOW}[{level.name}]{RESET}: {message}")
-            elif level.value >= LoggerLevel.WARN.value:
+            elif level.value > LoggerLevel.WARN.value:
                 print(f"{RED}[{level.name}]{RESET}: {message}")
