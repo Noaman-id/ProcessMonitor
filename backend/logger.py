@@ -29,6 +29,6 @@ class Logger():
             if level.value < LoggerLevel.WARN.value:
                 print(f"{GREEN}[{level.name}]{RESET} {datetime.now()}: {message}")
             elif level.value == LoggerLevel.WARN.value:
-                print(f"{YELLOW}[{level.name}]{RESET}: {message}")
+                print(f"{YELLOW}[{level.name}]{RESET} {datetime.now()}: {message}")
             elif level.value > LoggerLevel.WARN.value:
-                print(f"{RED}[{level.name}]{RESET}: {message}")
+                print(f"{RED}[{level.name}]{RESET} {datetime.now()}: {message}")

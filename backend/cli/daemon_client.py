@@ -149,9 +149,3 @@ def stop_daemon(info : DaemonInfo,logger : Logger)->None:
     except Exception as e:
         logger.log("ERROR", f"daemon not killed : {str(e)}")
         return
-
-if __name__ == "__main__":
-    app_logger = Logger()
-    info = read_daemon_info(app_logger)
-    if info:
-        stop_daemon(info, app_logger)
