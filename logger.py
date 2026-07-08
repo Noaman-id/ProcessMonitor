@@ -1,5 +1,10 @@
 from enum import Enum
 
+RED = '\033[31m'
+GREEN = '\033[32m'
+YELLOW = '\033[33m'
+RESET = '\033[0m' 
+
 class LoggerLevel(Enum):
     DEBUG = 10
     INFO = 20
@@ -18,6 +23,11 @@ class Logger():
 
     def log(self, level : str | LoggerLevel, message : str):
         if isinstance(level, str):
-            loglevel = LoggerLevel(level)
-        if loglevel.value >= self._loglevel.value:
-            print(f"[{loglevel.name}]: {message}")
+            level = LoggerLevel(level)
+        if level.value >= self._loglevel.value:
+            if level.value <= LoggerLevel.WARN.value:
+                print(f"{GREEN}[{level.name}]{RESET}: {message}")
+            elif level.value == LoggerLevel.WARN.value:
+                print(f"{YELLOW}[{level.name}]{RESET}: {message}")
+            elif level.value >= LoggerLevel.WARN.value:
+                print(f"{RED}[{level.name}]{RESET}: {message}")
